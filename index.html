@@ -1,124 +1,268 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MGVCL Circular Library</title>
+<title>MGVCL Circular Library | Bodeli Division</title>
+<meta name="description" content="Search and open MGVCL circulars by subject and name. Prepared by Mayur Rathava (JE Tech), Bodeli Division.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f3f6fb; --card:#fff; --ink:#1b2430; --muted:#5d6b7c; --line:#e1e7ef;
-    --brand:#0b4f9c; --brand2:#0a7bd6; --accent:#f39c12; --chip:#eef4fc;
+    --bg:#f4f6fa; --card:#ffffff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e3e8ef; --soft:#f0f4fa;
+    --brand:#0b3d78; --brand2:#1565c0; --accent:#f5a524; --ok:#12805c; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06);
   }
-  body.dark{ --bg:#0f141b; --card:#18202b; --ink:#e7edf5; --muted:#9aa8b8; --line:#283443; --chip:#1f2b3a; }
+  body.dark{ --bg:#0b1220; --card:#121b2b; --ink:#e6ecf5; --muted:#93a3b8; --line:#22304a; --soft:#17233a; }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI","Noto Sans Gujarati",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:22px 16px 70px}
-  .wrap{max-width:1150px;margin:0 auto;padding:0 16px}
-  header h1{margin:0;font-size:26px;letter-spacing:.3px}
-  header p{margin:6px 0 0;opacity:.9;font-size:14px}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .btn{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;text-decoration:none;white-space:nowrap}
-  .btn:hover{background:rgba(255,255,255,.25)}
-  .panel{background:var(--card);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08);padding:16px;margin-top:-50px;position:relative}
-  .search{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:4px 12px;background:var(--bg)}
-  .search:focus-within{border-color:var(--brand2)}
-  .search input{flex:1;border:0;outline:0;background:transparent;font-size:17px;padding:9px 0;color:var(--ink)}
-  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
-  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
-  select,input[type=date]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
-  .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 8px;color:var(--muted);font-size:14px}
-  .link{background:none;border:0;color:var(--brand2);cursor:pointer;font-size:14px;padding:0}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .chip{background:var(--chip);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:4px 11px;font-size:13px;cursor:pointer}
-  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .list{display:grid;gap:10px}
-  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
-  .item:hover{border-color:var(--brand2);box-shadow:0 3px 12px rgba(10,123,214,.12)}
-  .ico{flex:0 0 44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
+  html,body{margin:0}
+  body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  a{color:inherit}
+  svg{width:16px;height:16px;flex:0 0 auto}
+
+  /* prepared-by strip */
+  .credit{background:#071f3f;color:#cfe0f5;font-size:12.5px;letter-spacing:.2px}
+  .credit .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 20px}
+  .credit b{color:#fff;font-weight:600}
+  .credit .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  header{background:linear-gradient(135deg,#0b3d78 0%,#1565c0 100%);color:#fff;padding:26px 0 74px;position:relative;overflow:hidden}
+  header:after{content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:50px;height:50px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .logo svg{width:28px;height:28px;color:var(--accent)}
+  h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.2px}
+  .sub{margin:3px 0 0;font-size:13.5px;opacity:.85}
+  .hbtns{display:flex;gap:8px}
+  .hbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:8px 13px;font:500 13px Inter,sans-serif;cursor:pointer;text-decoration:none;transition:.15s}
+  .hbtn:hover{background:rgba(255,255,255,.22)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-50px;position:relative;z-index:2}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
+  .sico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--brand2)}
+  .sico svg{width:20px;height:20px}
+  .stat .v{font-size:21px;font-weight:800;line-height:1.1}
+  .stat .l{font-size:12px;color:var(--muted);font-weight:500}
+
+  /* search */
+  .searchcard{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-top:14px}
+  .srow{display:flex;gap:10px}
+  .sbox{flex:1;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:11px;padding:0 14px;background:var(--bg);transition:.15s}
+  .sbox:focus-within{border-color:var(--brand2);box-shadow:0 0 0 4px rgba(21,101,192,.12);background:var(--card)}
+  .sbox svg{color:var(--muted);width:18px;height:18px}
+  .sbox input{flex:1;border:0;outline:0;background:transparent;font:500 15.5px Inter,sans-serif;padding:13px 0;color:var(--ink)}
+  .kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--card)}
+  .seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:4px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font:600 13px Inter,sans-serif;padding:8px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--card);color:var(--brand2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .frow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin-top:12px;align-items:end}
+  .field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 5px 2px}
+  select{width:100%;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;padding:10px 34px 10px 12px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;
+    background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6b80' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+  select:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(21,101,192,.12)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:.15s}
+  .btn:hover{border-color:var(--brand2);color:var(--brand2)}
+  .btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+  .btn.primary:hover{background:var(--brand);color:#fff}
+
+  /* layout */
+  .main{display:grid;grid-template-columns:260px 1fr;gap:18px;margin:18px auto 30px}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  aside h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:6px 8px 8px}
+  .cat{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;font:500 13.5px Inter,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .cat:hover{background:var(--soft)}
+  .cat.on{background:var(--brand2);color:#fff}
+  .cat .n{font-size:11.5px;font-weight:700;background:var(--soft);color:var(--muted);border-radius:20px;padding:1px 8px}
+  .cat.on .n{background:rgba(255,255,255,.22);color:#fff}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .count{font-size:14px;color:var(--muted)} .count b{color:var(--ink)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .active{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#e8f0fc;color:var(--brand2);border-radius:20px;padding:4px 6px 4px 11px;font-size:12.5px;font-weight:600}
+  body.dark .pill{background:#17304f}
+  .pill button{border:0;background:rgba(21,101,192,.15);color:inherit;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:12px;line-height:1}
+
+  /* table-like list */
+  .list{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .lh,.row{display:grid;grid-template-columns:44px 1fr 190px 110px 220px;gap:14px;align-items:center;padding:12px 16px}
+  .lh{background:var(--soft);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .row{border-bottom:1px solid var(--line);transition:background .12s}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:var(--soft)}
+  .ft{width:40px;height:44px;border-radius:7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font:800 9.5px Inter,sans-serif;color:#fff;position:relative}
+  .ft:before{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent var(--card) rgba(255,255,255,.45) transparent}
   .pdf{background:#d93025}.doc{background:#1a73e8}.xls{background:#188038}.img{background:#9334e6}.ppt{background:#e8710a}.oth{background:#5f6368}
-  .info{flex:1;min-width:0}
-  .name{font-weight:600;font-size:15px;word-break:break-word;color:var(--ink);text-decoration:none}
-  .name:hover{color:var(--brand2)}
-  .meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 12px}
-  .tag{background:var(--chip);border-radius:5px;padding:1px 7px}
-  .new{background:var(--accent);color:#fff;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px}
-  .acts{display:flex;gap:6px}
-  .act{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--brand);text-decoration:none;background:var(--card);white-space:nowrap}
-  .act:hover{background:var(--brand);color:#fff}
-  mark{background:#ffe58a;color:#000;border-radius:3px;padding:0 1px}
-  .msg{text-align:center;padding:40px 10px;color:var(--muted)}
-  .pager{display:flex;justify-content:center;gap:6px;margin:18px 0}
-  .pager button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
-  .pager button.on{background:var(--brand);color:#fff}
-  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-  @media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.item{flex-wrap:wrap}.acts{width:100%}.act{flex:1;text-align:center}header h1{font-size:21px}}
+  .nm{min-width:0}
+  .nm a{font-weight:600;font-size:14.5px;text-decoration:none;color:var(--ink);word-break:break-word}
+  .nm a:hover{color:var(--brand2)}
+  .nm .m{font-size:12px;color:var(--muted);margin-top:2px}
+  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:800;letter-spacing:.4px;border-radius:4px;padding:1px 6px;margin-left:7px;vertical-align:2px}
+  .subj{display:inline-block;max-width:100%;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dt{font-size:13px;color:var(--muted)}
+  .acts{display:flex;gap:6px;justify-content:flex-end}
+  .ab{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:600 12.5px Inter,sans-serif;text-decoration:none;cursor:pointer;transition:.15s}
+  .ab:hover{border-color:var(--brand2);color:var(--brand2)}
+  .ab.v{background:var(--brand2);border-color:var(--brand2);color:#fff}
+  .ab.v:hover{background:var(--brand);color:#fff}
+  .ab svg{width:14px;height:14px}
+  mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
+  .msg{text-align:center;padding:50px 16px;color:var(--muted)}
+  .msg svg{width:38px;height:38px;color:var(--line);display:block;margin:0 auto 10px}
+  .pager{display:flex;justify-content:center;gap:6px;margin:16px 0}
+  .pager button{min-width:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+  .pager button.on{background:var(--brand2);border-color:var(--brand2);color:#fff}
+  .pager span{padding:7px 4px;color:var(--muted)}
+  .skel{height:58px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--card) 25%,var(--soft) 50%,var(--card) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  footer{border-top:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 20px}
+  footer b{color:var(--ink)}
+
+  @media(max-width:1000px){
+    .main{grid-template-columns:1fr}
+    aside{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:8px}
+    aside h3{display:none}
+    .cat{width:auto;white-space:nowrap;border:1px solid var(--line)}
+    .lh{display:none}
+    .row{grid-template-columns:44px 1fr;row-gap:8px}
+    .row .subj-c,.row .dt{grid-column:2}
+    .row .acts{grid-column:1/-1;justify-content:stretch}
+    .row .acts .ab{flex:1;justify-content:center}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .frow{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:600px){
+    h1{font-size:19px}.sub{font-size:12px}.logo{width:42px;height:42px}
+    .hbtn span{display:none}
+    .srow{flex-direction:column}
+    .seg{width:100%}.seg button{flex:1;padding:8px 6px}
+    .credit .wrap{flex-direction:column;align-items:flex-start;gap:2px}
+  }
 </style>
 </head>
 <body>
+
+<div class="credit">
+  <div class="wrap">
+    <div><span class="dot"></span>Prepared by – <b>Mayur Rathava (JE Tech)</b>, Bodeli Division</div>
+    <div>Madhya Gujarat Vij Company Ltd.</div>
+  </div>
+</div>
+
 <header>
-  <div class="wrap top">
-    <div>
-      <h1>📑 MGVCL Circular Library</h1>
-      <p>બધા પરિપત્ર (Circulars) એક જગ્યાએ – શોધો, ફિલ્ટર કરો અને ખોલો</p>
+  <div class="wrap head">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.1 13.4c-.4.5 0 1.1.6 1.1H11l-1 7.5c-.1.6.7.9 1.1.4L20 11.1c.4-.5 0-1.1-.6-1.1H13l1-7.5c.1-.6-.7-.9-1-.5z"/></svg></div>
+      <div>
+        <h1>MGVCL Circular Library</h1>
+        <p class="sub">Circulars, guidelines &amp; office orders at one place. Search, filter and open instantly.</p>
+      </div>
     </div>
-    <div style="display:flex;gap:6px">
-      <button class="btn" id="themeBtn" title="Dark / Light">🌓</button>
-      <a class="btn" id="driveBtn" target="_blank" rel="noopener">📁 Drive</a>
+    <div class="hbtns">
+      <button class="hbtn" id="themeBtn" title="Switch light / dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span>Theme</span></button>
+      <a class="hbtn" id="driveBtn" target="_blank" rel="noopener" title="Open Google Drive folder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>Drive Folder</span></a>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <div class="panel">
-    <div class="search">
-      🔍 <input id="q" type="search" placeholder="Circular નંબર, વિષય અથવા નામ લખો... (e.g. 'safety', 'GUVNL 2024')" autocomplete="off">
+  <div class="stats">
+    <div class="stat"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div><div><div class="v" id="sTotal">–</div><div class="l">Total Circulars</div></div></div>
+    <div class="stat"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div><div class="v" id="sSubj">–</div><div class="l">Subjects / Categories</div></div></div>
+    <div class="stat"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><div><div class="v" id="sNew">–</div><div class="l">Added in last 30 days</div></div></div>
+    <div class="stat"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16"/><path d="M8 14l3-3 3 3 5-6"/></svg></div><div><div class="v" id="sUpd">–</div><div class="l">Last Updated</div></div></div>
+  </div>
+
+  <div class="searchcard">
+    <div class="srow">
+      <div class="sbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Search by subject or circular name…  e.g. smart meter, DOP, tatkal" autocomplete="off">
+        <span class="kbd">/</span>
+      </div>
+      <div class="seg" id="scope" title="Search in">
+        <button data-s="all" class="on">Subject &amp; Name</button>
+        <button data-s="name">Circular Name</button>
+        <button data-s="subject">Subject</button>
+      </div>
     </div>
-    <div class="filters">
-      <div><label>Folder / વિભાગ</label><select id="fFolder"><option value="">All Folders</option></select></div>
-      <div><label>Year / વર્ષ</label><select id="fYear"><option value="">All Years</option></select></div>
-      <div><label>File Type</label><select id="fType"><option value="">All Types</option></select></div>
-      <div><label>Sort</label>
+    <div class="frow">
+      <div class="field"><label for="fFolder">Subject / Category</label><select id="fFolder"><option value="">All Subjects</option></select></div>
+      <div class="field"><label for="fYear">Year</label><select id="fYear"><option value="">All Years</option></select></div>
+      <div class="field"><label for="fType">File Type</label><select id="fType"><option value="">All Types</option></select></div>
+      <div class="field"><label for="fSort">Sort By</label>
         <select id="fSort">
-          <option value="new">Newest first</option>
-          <option value="old">Oldest first</option>
-          <option value="az">Name A → Z</option>
-          <option value="za">Name Z → A</option>
+          <option value="new">Newest First</option>
+          <option value="old">Oldest First</option>
+          <option value="az">Name (A – Z)</option>
+          <option value="za">Name (Z – A)</option>
         </select></div>
+      <button class="btn" id="resetBtn" title="Clear search and filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
     </div>
-    <div class="chips" id="chips"></div>
   </div>
 
-  <div class="bar">
-    <span id="count">Loading…</span>
-    <span><button class="link" id="resetBtn">✖ Reset filters</button> &nbsp;|&nbsp; <button class="link" id="csvBtn">⬇ Export list (Excel/CSV)</button> &nbsp;|&nbsp; <button class="link" id="reloadBtn">↻ Refresh</button></span>
+  <div class="main" style="padding:0">
+    <aside id="cats"><h3>Subjects</h3></aside>
+    <section>
+      <div class="toolbar">
+        <div class="count" id="count">Loading…</div>
+        <div class="tools">
+          <button class="btn" id="reloadBtn" title="Get latest list from Drive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
+          <button class="btn primary" id="csvBtn" title="Download the filtered list">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Export to Excel</button>
+        </div>
+      </div>
+      <div class="active" id="active"></div>
+      <div class="list">
+        <div class="lh"><div></div><div>Circular Name</div><div>Subject</div><div>Date</div><div style="text-align:right">Actions</div></div>
+        <div id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      </div>
+      <div class="pager" id="pager"></div>
+    </section>
   </div>
-
-  <div class="list" id="list"><div class="msg">⏳ Circular list લોડ થઈ રહી છે...</div></div>
-  <div class="pager" id="pager"></div>
 </div>
-<footer id="foot">Data source: Google Drive</footer>
+
+<footer>
+  <div class="wrap">
+    <div>Prepared by <b>Mayur Rathava (JE Tech)</b>, Bodeli Division, MGVCL</div>
+    <div id="foot">Data source: Google Drive</div>
+  </div>
+</footer>
 
 <script>
-/* ================== SETTINGS (only change here) ================== */
+/* ================== SETTINGS ================== */
 const CONFIG = {
-  // Google Apps Script Web App URL (ending with /exec) – see README
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyjku5eEvuvljpSTt0fPt3YQtreX9yDmNcxhD65X1qEvfC5uH2JPNhv_izDnkdV0GtM/exec",
-  // Fallback: data.json file in the same GitHub repo (used if SCRIPT_URL is blank)
-  DATA_FILE: "data.json",
+  DATA_FILE: "data.json",   // used only if SCRIPT_URL is blank
   DRIVE_FOLDER: "https://drive.google.com/drive/folders/1OioY33pYDCLk5wReJS7yVPEX38BJALGx",
   PAGE_SIZE: 30,
-  NEW_DAYS: 15            // "NEW" badge for files added in last N days
+  NEW_DAYS: 15              // "NEW" badge for files added in last N days
 };
-/* ================================================================ */
+/* ============================================== */
 
 const $ = id => document.getElementById(id);
-let ALL = [], VIEW = [], page = 1;
+let ALL = [], VIEW = [], page = 1, scope = "all";
 $("driveBtn").href = CONFIG.DRIVE_FOLDER;
 
-// theme
 if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
 $("themeBtn").onclick = () => { document.body.classList.toggle("dark");
   localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light"); };
+
+const I = {
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>',
+  empty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
+};
 
 function typeOf(f){
   const n = (f.name||"").toLowerCase(), m = (f.mime||"").toLowerCase();
@@ -131,13 +275,10 @@ function typeOf(f){
 }
 const ICON = {PDF:["pdf","PDF"],Word:["doc","DOC"],Excel:["xls","XLS"],PPT:["ppt","PPT"],Image:["img","IMG"],Other:["oth","FILE"]};
 
-// Year: prefer a year written in file name (e.g. 2024, 12.03.2023), else upload date
-// Circular date: taken from file name (e.g. "Dt-28-06-2024", "dt 12.03.23", "2024-06-28"),
-// otherwise the date it was uploaded in Drive
+// Circular date from file name (e.g. "Dt-28-06-2024", "dt 12.03.23"), else Drive upload date
 function circDate(name){
   const n = String(name||"");
-  let m = n.match(/(?:^|\D)(\d{1,2})[-.\/_ ](\d{1,2})[-.\/_ ](20\d{2}|\d{2})(?!\d)/);
-  let d, mo, y;
+  let m = n.match(/(?:^|\D)(\d{1,2})[-.\/_ ](\d{1,2})[-.\/_ ](20\d{2}|\d{2})(?!\d)/), d, mo, y;
   if (m){ d=+m[1]; mo=+m[2]; y=+m[3]; if (y<100) y+=2000; }
   else if ((m = n.match(/(?:^|\D)(20\d{2})[-.\/_](\d{1,2})[-.\/_](\d{1,2})(?!\d)/))){ y=+m[1]; mo=+m[2]; d=+m[3]; }
   else return null;
@@ -145,17 +286,18 @@ function circDate(name){
   return new Date(Date.UTC(y, mo-1, d)).toISOString();
 }
 function yearOf(f){
-  const m = (f.name||"").match(/(?:^|\D)(20[0-4]\d)(?!\d)/);
   if (f.cdate) return String(new Date(f.cdate).getUTCFullYear());
+  const m = (f.name||"").match(/(?:^|\D)(20[0-4]\d)(?!\d)/);
   if (m) return m[1];
   return f.date ? String(new Date(f.date).getFullYear()) : "";
 }
 const norm = s => (s||"").toLowerCase().normalize("NFKC");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtDate = d => d ? new Date(d).toLocaleDateString("en-GB") : "";
+const fmtDate = d => d && !isNaN(new Date(d)) ? new Date(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}) : "";
 const fmtSize = b => !b ? "" : b > 1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(b/1024))+" KB";
 const viewUrl = f => f.url || `https://drive.google.com/file/d/${f.id}/view`;
 const dlUrl = f => `https://drive.google.com/uc?export=download&id=${f.id}`;
+const cleanName = n => String(n||"").trim().replace(/\.(pdf|docx?|xlsx?|pptx?|jpe?g|png)$/i,"").replace(/[_]+/g," ");
 
 const CANON = {};
 function cleanFolder(p){
@@ -164,30 +306,37 @@ function cleanFolder(p){
     return CANON[k] || (CANON[k] = x); }).join(" / ") || "Main";
 }
 function prep(files){
-  return files.map(f => { const folder = cleanFolder(f.folder); const name = String(f.name||"").trim();
-    const cdate = circDate(name);
-    f = {...f, cdate, cd: cdate || f.date};
-    return {...f, name, folder, top: folder.split(" / ")[0], type:typeOf(f), year:yearOf(f),
-      _s: norm(name + " " + folder + " " + (f.desc||""))}; });
+  return files.map(f => {
+    const folder = cleanFolder(f.folder), name = String(f.name||"").trim(), cdate = circDate(name);
+    const g = {...f, name, title: cleanName(name), folder, top: folder.split(" / ")[0], cdate, cd: cdate || f.date};
+    g.type = typeOf(g); g.year = yearOf(g);
+    g._n = norm(name); g._f = norm(folder + " " + (f.desc||""));
+    return g; });
 }
 
 async function load(refresh){
-  $("list").innerHTML = '<div class="msg">⏳ Circular list લોડ થઈ રહી છે...</div>';
+  $("list").innerHTML = '<div class="skel"></div>'.repeat(5);
+  let updated = null;
   try{
-    let url = CONFIG.SCRIPT_URL ? CONFIG.SCRIPT_URL + (refresh ? "?refresh=1" : "") : CONFIG.DATA_FILE;
+    const url = CONFIG.SCRIPT_URL ? CONFIG.SCRIPT_URL + (refresh ? "?refresh=1" : "") : CONFIG.DATA_FILE;
     const r = await fetch(url, {cache:"no-store"});
-    if(!r.ok) throw new Error("HTTP " + r.status);
+    if (!r.ok) throw new Error("HTTP " + r.status);
     const data = await r.json();
     const files = Array.isArray(data) ? data : (data.files || []);
-    ALL = prep(files);
-    localStorage.setItem("circ_cache", JSON.stringify(files));
-    $("foot").textContent = "Data source: Google Drive" + (data.updated ? " • Last updated: " + new Date(data.updated).toLocaleString("en-GB") : "");
+    ALL = prep(files); updated = data.updated;
+    localStorage.setItem("circ_cache", JSON.stringify({updated, files}));
+    $("foot").textContent = "Source: Google Drive" + (updated ? " · Synced " + new Date(updated).toLocaleString("en-GB") : "");
   }catch(e){
-    const c = localStorage.getItem("circ_cache");
-    if (c){ ALL = prep(JSON.parse(c));
-      $("foot").textContent = "⚠ Offline copy બતાવેલ છે (" + e.message + ")"; }
-    else { $("list").innerHTML = `<div class="msg">⚠ List લોડ ન થઈ શકી (${esc(e.message)}).<br>README મુજબ SCRIPT_URL સેટ કરો, અથવા <a href="${CONFIG.DRIVE_FOLDER}" target="_blank">Drive folder</a> સીધું ખોલો.</div>`; $("count").textContent=""; return; }
+    const c = JSON.parse(localStorage.getItem("circ_cache") || "null");
+    if (c){ const files = Array.isArray(c) ? c : c.files; ALL = prep(files); updated = c.updated;
+      $("foot").textContent = "Showing saved offline copy (" + e.message + ")"; }
+    else { $("list").innerHTML = `<div class="msg">${I.empty}Unable to load the circular list (${esc(e.message)}).<br>Please try again, or open the <a href="${CONFIG.DRIVE_FOLDER}" target="_blank">Drive folder</a> directly.</div>`; $("count").textContent=""; return; }
   }
+  const now = Date.now();
+  $("sTotal").textContent = ALL.length;
+  $("sSubj").textContent = new Set(ALL.map(f => f.top)).size;
+  $("sNew").textContent = ALL.filter(f => f.date && now - new Date(f.date) < 30*864e5).length;
+  $("sUpd").textContent = updated ? new Date(updated).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}) : "–";
   fillFilters(); readHash(); apply();
 }
 
@@ -198,36 +347,44 @@ function fillSelect(sel, values, first){
 }
 function fillFilters(){
   const uniq = k => [...new Set(ALL.map(f => f[k]).filter(Boolean))];
-  // folder list: each main folder + its sub-folders (no duplicates)
   const paths = new Set(); ALL.forEach(f => { const pr = f.folder.split(" / ");
     pr.forEach((_,i) => paths.add(pr.slice(0,i+1).join(" / "))); });
-  fillSelect($("fFolder"), [...paths].sort((a,b)=>a.localeCompare(b)), "All Folders");
+  fillSelect($("fFolder"), [...paths].sort((a,b)=>a.localeCompare(b)), "All Subjects");
   fillSelect($("fYear"), uniq("year").sort().reverse(), "All Years");
   fillSelect($("fType"), uniq("type").sort(), "All Types");
-  // quick chips: top folders
   const cnt = {}; ALL.forEach(f => cnt[f.top] = (cnt[f.top]||0)+1);
-  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
-  $("chips").innerHTML = top.length > 1 ? top.map(([k,v]) => `<span class="chip" data-f="${esc(k)}">${esc(k)} (${v})</span>`).join("") : "";
-  $("chips").querySelectorAll(".chip").forEach(c => c.onclick = () => {
-    $("fFolder").value = $("fFolder").value === c.dataset.f ? "" : c.dataset.f; page=1; apply(); });
+  const tops = Object.entries(cnt).sort((a,b)=>a[0].localeCompare(b[0]));
+  $("cats").innerHTML = `<h3>Subjects</h3><button class="cat" data-f=""><span>All Circulars</span><span class="n">${ALL.length}</span></button>` +
+    tops.map(([k,v]) => `<button class="cat" data-f="${esc(k)}"><span>${esc(k)}</span><span class="n">${v}</span></button>`).join("");
+  $("cats").querySelectorAll(".cat").forEach(c => c.onclick = () => { $("fFolder").value = c.dataset.f; page=1; apply(); });
 }
 
 function apply(){
   const words = norm($("q").value).split(/\s+/).filter(Boolean);
   const fo=$("fFolder").value, y=$("fYear").value, t=$("fType").value;
-  VIEW = ALL.filter(f =>
-    words.every(w => f._s.includes(w)) && (!fo || f.folder===fo || f.folder.startsWith(fo+" / ")) && (!y || f.year===y) && (!t || f.type===t));
-  const s = $("fSort").value;
-  VIEW.sort((a,b) => s==="az" ? a.name.localeCompare(b.name, undefined, {numeric:true})
-    : s==="za" ? b.name.localeCompare(a.name, undefined, {numeric:true})
+  const hay = f => scope==="name" ? f._n : scope==="subject" ? f._f : f._n + " " + f._f;
+  VIEW = ALL.filter(f => { const h = hay(f);
+    return words.every(w => h.includes(w)) && (!fo || f.folder===fo || f.folder.startsWith(fo+" / ")) && (!y || f.year===y) && (!t || f.type===t); });
+  const s = $("fSort").value, cmp = (a,b) => a.title.localeCompare(b.title, undefined, {numeric:true});
+  VIEW.sort((a,b) => s==="az" ? cmp(a,b) : s==="za" ? cmp(b,a)
     : s==="old" ? new Date(a.cd)-new Date(b.cd) : new Date(b.cd)-new Date(a.cd));
-  $("chips").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f===fo));
-  writeHash(); render(words);
+  $("cats").querySelectorAll(".cat").forEach(c => c.classList.toggle("on", c.dataset.f===fo || (!fo && !c.dataset.f)));
+  showActive(); writeHash(); render(words);
+}
+
+function showActive(){
+  const a = [];
+  if ($("q").value.trim()) a.push(["q", `Search: “${$("q").value.trim()}”`]);
+  if ($("fFolder").value) a.push(["fFolder", "Subject: " + $("fFolder").value]);
+  if ($("fYear").value) a.push(["fYear", "Year: " + $("fYear").value]);
+  if ($("fType").value) a.push(["fType", "Type: " + $("fType").value]);
+  $("active").innerHTML = a.map(([id,l]) => `<span class="pill">${esc(l)}<button data-id="${id}" title="Remove">×</button></span>`).join("");
+  $("active").querySelectorAll("button").forEach(b => b.onclick = () => { $(b.dataset.id).value=""; page=1; apply(); });
 }
 
 function hl(text, words){
   let h = esc(text);
-  words.forEach(w => { if(w.length<2) return;
+  words.forEach(w => { if (w.length<2) return;
     const re = new RegExp("(" + esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")", "gi");
     h = h.replace(re, "<mark>$1</mark>"); });
   return h;
@@ -236,57 +393,65 @@ function hl(text, words){
 function render(words){
   const total = VIEW.length, pages = Math.max(1, Math.ceil(total / CONFIG.PAGE_SIZE));
   if (page > pages) page = pages;
-  $("count").innerHTML = `કુલ <b>${total}</b> circular મળ્યા` + (total !== ALL.length ? ` (${ALL.length} માંથી)` : "");
-  if (!total){ $("list").innerHTML = '<div class="msg">🔎 કોઈ circular મળ્યો નહીં. બીજો શબ્દ લખી જુઓ.</div>'; $("pager").innerHTML=""; return; }
-  const now = Date.now();
+  $("count").innerHTML = `Showing <b>${total}</b> ${total===1?"circular":"circulars"}` + (total !== ALL.length ? ` of ${ALL.length}` : "");
+  if (!total){ $("list").innerHTML = `<div class="msg">${I.empty}<b>No circular found.</b><br>Try another word, or clear the filters.</div>`; $("pager").innerHTML=""; return; }
+  const now = Date.now(), wN = scope==="subject" ? [] : words, wF = scope==="name" ? [] : words;
   $("list").innerHTML = VIEW.slice((page-1)*CONFIG.PAGE_SIZE, page*CONFIG.PAGE_SIZE).map(f => {
     const [cls, lbl] = ICON[f.type];
     const isNew = f.date && (now - new Date(f.date)) < CONFIG.NEW_DAYS*864e5;
-    return `<div class="item">
-      <div class="ico ${cls}">${lbl}</div>
-      <div class="info">
-        <a class="name" href="${viewUrl(f)}" target="_blank" rel="noopener">${hl(f.name, words)}</a>${isNew?'<span class="new">NEW</span>':""}
-        <div class="meta"><span class="tag">📁 ${hl(f.folder, words)}</span><span title="${f.cdate?"Circular date (file નામ માંથી)":"Drive માં upload તારીખ"}">📅 ${fmtDate(f.cd)}${f.cdate?"":" (upload)"}</span>${f.size?`<span>${fmtSize(f.size)}</span>`:""}</div>
-      </div>
+    return `<div class="row">
+      <div class="ft ${cls}">${lbl}</div>
+      <div class="nm"><a href="${viewUrl(f)}" target="_blank" rel="noopener" title="${esc(f.name)}">${hl(f.title, wN)}</a>${isNew?'<span class="badge">NEW</span>':""}
+        <div class="m">${f.type}${f.size?" · "+fmtSize(f.size):""}</div></div>
+      <div class="subj-c"><span class="subj" title="${esc(f.folder)}">${hl(f.folder, wF)}</span></div>
+      <div class="dt" title="${f.cdate?"Circular date (from file name)":"Upload date in Drive"}">${fmtDate(f.cd)}</div>
       <div class="acts">
-        <a class="act" href="${viewUrl(f)}" target="_blank" rel="noopener">👁 View</a>
-        <a class="act" href="${dlUrl(f)}" target="_blank" rel="noopener">⬇ Download</a>
-        <a class="act" href="#" data-copy="${viewUrl(f)}" title="Copy link">🔗</a>
+        <a class="ab v" href="${viewUrl(f)}" target="_blank" rel="noopener">${I.eye}View</a>
+        <a class="ab" href="${dlUrl(f)}" target="_blank" rel="noopener">${I.dl}Download</a>
+        <button class="ab" data-copy="${viewUrl(f)}" title="Copy link">${I.link}</button>
       </div></div>`; }).join("");
-  $("list").querySelectorAll("[data-copy]").forEach(a => a.onclick = e => { e.preventDefault();
-    navigator.clipboard.writeText(a.dataset.copy); a.textContent = "✔"; setTimeout(()=>a.textContent="🔗",1200); });
-  // pager
+  $("list").querySelectorAll("[data-copy]").forEach(a => a.onclick = () => {
+    navigator.clipboard.writeText(a.dataset.copy); a.innerHTML = I.ok; setTimeout(()=>a.innerHTML=I.link, 1200); });
   if (pages <= 1){ $("pager").innerHTML=""; return; }
-  let btns = [];
+  const btns = [];
   for (let i=1;i<=pages;i++) if (i===1||i===pages||Math.abs(i-page)<=2) btns.push(i); else if (btns[btns.length-1]!=="…") btns.push("…");
-  $("pager").innerHTML = btns.map(b => b==="…" ? "<span>…</span>" : `<button class="${b===page?"on":""}" data-p="${b}">${b}</button>`).join("");
+  $("pager").innerHTML = `<button data-p="${Math.max(1,page-1)}">‹</button>` +
+    btns.map(b => b==="…" ? "<span>…</span>" : `<button class="${b===page?"on":""}" data-p="${b}">${b}</button>`).join("") +
+    `<button data-p="${Math.min(pages,page+1)}">›</button>`;
   $("pager").querySelectorAll("button").forEach(b => b.onclick = () => { page=+b.dataset.p; render(words); scrollTo({top:0,behavior:"smooth"}); });
 }
 
-// share filters through URL (e.g. page.html#q=safety&year=2024)
+const HK = [["q","q"],["subject","fFolder"],["year","fYear"],["type","fType"]];
 function writeHash(){
   const p = new URLSearchParams();
-  [["q","q"],["folder","fFolder"],["year","fYear"],["type","fType"]].forEach(([k,id]) => $(id).value && p.set(k,$(id).value));
+  HK.forEach(([k,id]) => $(id).value && p.set(k,$(id).value));
+  if (scope !== "all") p.set("in", scope);
   history.replaceState(null,"", p.toString() ? "#"+p : location.pathname);
 }
 function readHash(){
   const p = new URLSearchParams(location.hash.slice(1));
-  [["q","q"],["folder","fFolder"],["year","fYear"],["type","fType"]].forEach(([k,id]) => p.get(k) && ($(id).value = p.get(k)));
+  HK.forEach(([k,id]) => p.get(k) && ($(id).value = p.get(k)));
+  if (p.get("in")) setScope(p.get("in"));
+}
+function setScope(s){
+  scope = ["all","name","subject"].includes(s) ? s : "all";
+  $("scope").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s===scope));
 }
 
 function exportCSV(){
-  const rows = [["Sr No","Circular Name","Folder","Year","Type","Circular Date","Link"]].concat(
-    VIEW.map((f,i) => [i+1, f.name, f.folder, f.year, f.type, fmtDate(f.cd), viewUrl(f)]));
+  const rows = [["Sr No","Circular Name","Subject / Category","Year","Type","Circular Date","Link"]].concat(
+    VIEW.map((f,i) => [i+1, f.title, f.folder, f.year, f.type, f.cd ? new Date(f.cd).toLocaleDateString("en-GB") : "", viewUrl(f)]));
   const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
-  a.download = "Circular_List.csv"; a.click();
+  a.download = "MGVCL_Circular_List.csv"; a.click();
 }
 
 let tmr;
 $("q").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(()=>{page=1;apply();}, 150); });
 ["fFolder","fYear","fType","fSort"].forEach(id => $(id).addEventListener("change", ()=>{page=1;apply();}));
-$("resetBtn").onclick = () => { ["q","fFolder","fYear","fType"].forEach(id => $(id).value=""); $("fSort").value="new"; page=1; apply(); };
+$("scope").querySelectorAll("button").forEach(b => b.onclick = () => { setScope(b.dataset.s); page=1; apply(); $("q").focus(); });
+$("resetBtn").onclick = () => { ["q","fFolder","fYear","fType"].forEach(id => $(id).value=""); $("fSort").value="new"; setScope("all"); page=1; apply(); };
 $("csvBtn").onclick = exportCSV;
 $("reloadBtn").onclick = () => load(true);
 document.addEventListener("keydown", e => { if (e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }});
