@@ -77,8 +77,6 @@
       <div><label>Folder / વિભાગ</label><select id="fFolder"><option value="">All Folders</option></select></div>
       <div><label>Year / વર્ષ</label><select id="fYear"><option value="">All Years</option></select></div>
       <div><label>File Type</label><select id="fType"><option value="">All Types</option></select></div>
-      <div><label>From Date (Circular તારીખ)</label><input type="date" id="fFrom"></div>
-      <div><label>To Date (Circular તારીખ)</label><input type="date" id="fTo"></div>
       <div><label>Sort</label>
         <select id="fSort">
           <option value="new">Newest first</option>
@@ -217,11 +215,8 @@ function fillFilters(){
 function apply(){
   const words = norm($("q").value).split(/\s+/).filter(Boolean);
   const fo=$("fFolder").value, y=$("fYear").value, t=$("fType").value;
-  const from = $("fFrom").value ? new Date($("fFrom").value) : null;
-  const to = $("fTo").value ? new Date($("fTo").value + "T23:59:59") : null;
   VIEW = ALL.filter(f =>
-    words.every(w => f._s.includes(w)) && (!fo || f.folder===fo || f.folder.startsWith(fo+" / ")) && (!y || f.year===y) && (!t || f.type===t) &&
-    (!from || new Date(f.cd) >= from) && (!to || new Date(f.cd) <= to));
+    words.every(w => f._s.includes(w)) && (!fo || f.folder===fo || f.folder.startsWith(fo+" / ")) && (!y || f.year===y) && (!t || f.type===t));
   const s = $("fSort").value;
   VIEW.sort((a,b) => s==="az" ? a.name.localeCompare(b.name, undefined, {numeric:true})
     : s==="za" ? b.name.localeCompare(a.name, undefined, {numeric:true})
@@ -290,8 +285,8 @@ function exportCSV(){
 
 let tmr;
 $("q").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(()=>{page=1;apply();}, 150); });
-["fFolder","fYear","fType","fFrom","fTo","fSort"].forEach(id => $(id).addEventListener("change", ()=>{page=1;apply();}));
-$("resetBtn").onclick = () => { ["q","fFolder","fYear","fType","fFrom","fTo"].forEach(id => $(id).value=""); $("fSort").value="new"; page=1; apply(); };
+["fFolder","fYear","fType","fSort"].forEach(id => $(id).addEventListener("change", ()=>{page=1;apply();}));
+$("resetBtn").onclick = () => { ["q","fFolder","fYear","fType"].forEach(id => $(id).value=""); $("fSort").value="new"; page=1; apply(); };
 $("csvBtn").onclick = exportCSV;
 $("reloadBtn").onclick = () => load(true);
 document.addEventListener("keydown", e => { if (e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }});
