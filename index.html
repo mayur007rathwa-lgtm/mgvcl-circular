@@ -20,11 +20,13 @@
   a{color:inherit}
   svg{width:16px;height:16px;flex:0 0 auto}
 
-  /* prepared-by strip */
-  .credit{background:#071f3f;color:#cfe0f5;font-size:12.5px;letter-spacing:.2px}
-  .credit .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 20px}
-  .credit b{color:#fff;font-weight:600}
-  .credit .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle}
+  .tline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+  .by{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:4px 12px;font-size:12.5px;color:#e3eefc;white-space:nowrap}
+  .by b{color:#fff;font-weight:600;white-space:nowrap}
+  .by svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
+  .btn.ftog{display:none}
+  .main>*{min-width:0}
+  #fcnt:not(:empty){background:var(--brand2);color:#fff;border-radius:20px;font-size:11px;padding:0 7px;margin-left:2px}
 
   .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
   header{background:linear-gradient(135deg,#0b3d78 0%,#1565c0 100%);color:#fff;padding:26px 0 74px;position:relative;overflow:hidden}
@@ -135,30 +137,66 @@
     .stats{grid-template-columns:repeat(2,1fr)}
     .frow{grid-template-columns:1fr 1fr}
   }
-  @media(max-width:600px){
-    h1{font-size:19px}.sub{font-size:12px}.logo{width:42px;height:42px}
-    .hbtn span{display:none}
-    .srow{flex-direction:column}
-    .seg{width:100%}.seg button{flex:1;padding:8px 6px}
-    .credit .wrap{flex-direction:column;align-items:flex-start;gap:2px}
+  @media(max-width:640px){
+    body{font-size:14px}
+    .wrap{padding:0 12px}
+    header{padding:16px 0 58px}
+    header:after{display:none}
+    .head{align-items:flex-start}
+    .brand{gap:11px;align-items:flex-start}
+    .logo{width:40px;height:40px;border-radius:10px}.logo svg{width:22px;height:22px}
+    h1{font-size:19px}
+    .tline{gap:6px}
+    .by{white-space:normal;font-size:11.5px;padding:4px 10px;line-height:1.4;border-radius:10px}
+    .sub{display:none}
+    .hbtns{gap:6px}
+    .hbtn{padding:8px 9px}.hbtn span{display:none}
+    .stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-44px}
+    .stat{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 10px;border-radius:12px}
+    .sico{display:none}
+    .stat .v{font-size:17px}
+    .stat .l{font-size:10.5px;line-height:1.2}
+    .searchcard{padding:12px;border-radius:12px;position:sticky;top:0;z-index:20;margin-top:10px}
+    .srow{flex-wrap:wrap;gap:8px}
+    .sbox{flex:1 1 100%;padding:0 12px}
+    .sbox input{font-size:16px;padding:11px 0}
+    .kbd{display:none}
+    .btn.ftog{display:inline-flex;padding:9px 11px}
+    .ftog .fl,.hm{display:none}
+    .seg{flex:1;min-width:0}.seg button{flex:1;padding:8px 4px;font-size:12px}
+    .frow{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .frow.open{display:grid}
+    .frow .field:first-child{grid-column:1/-1}
+    .frow #resetBtn{grid-column:1/-1}
+    .main{margin-top:12px;gap:10px}
+    aside{border-radius:12px;padding:6px;gap:6px;scrollbar-width:none}
+    aside::-webkit-scrollbar{display:none}
+    .cat{padding:6px 10px;font-size:13px;border-radius:20px}
+    .toolbar{margin-bottom:8px}
+    .tools .btn{padding:8px 10px;font-size:12.5px}
+    .list{background:transparent;border:0;box-shadow:none;overflow:visible}
+    .row{background:var(--card);border:1px solid var(--line)!important;border-radius:12px;margin-bottom:8px;padding:12px;grid-template-columns:38px 1fr;column-gap:11px;row-gap:6px;box-shadow:var(--shadow)}
+    .ft{width:36px;height:40px}
+    .nm a{font-size:14px}
+    .row .subj-c,.row .dt{grid-column:2;display:inline-block}
+    .row .dt{font-size:12px;margin-top:-4px}
+    .subj{font-size:11.5px}
+    .row .acts{grid-column:1/-1;gap:6px}
+    .ab{padding:8px 10px}
+    .pager{flex-wrap:wrap}
+    footer .wrap{flex-direction:column;padding:12px;text-align:center;align-items:center}
   }
 </style>
 </head>
 <body>
-
-<div class="credit">
-  <div class="wrap">
-    <div><span class="dot"></span>Prepared by – <b>Mayur Rathava (JE Tech)</b>, Bodeli Division</div>
-    <div>Madhya Gujarat Vij Company Ltd.</div>
-  </div>
-</div>
 
 <header>
   <div class="wrap head">
     <div class="brand">
       <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.1 13.4c-.4.5 0 1.1.6 1.1H11l-1 7.5c-.1.6.7.9 1.1.4L20 11.1c.4-.5 0-1.1-.6-1.1H13l1-7.5c.1-.6-.7-.9-1-.5z"/></svg></div>
       <div>
-        <h1>MGVCL Circular Library</h1>
+        <div class="tline"><h1>MGVCL Circular Library</h1>
+          <span class="by"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Prepared by – <b>Mayur Rathava (JE Tech)</b>, Bodeli Division</span></div>
         <p class="sub">Circulars, guidelines &amp; office orders at one place. Search, filter and open instantly.</p>
       </div>
     </div>
@@ -186,13 +224,15 @@
         <input id="q" type="search" placeholder="Search by subject or circular name…  e.g. smart meter, DOP, tatkal" autocomplete="off">
         <span class="kbd">/</span>
       </div>
+      <button class="btn ftog" id="ftog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg><span class="fl">Filters</span><span id="fcnt"></span></button>
       <div class="seg" id="scope" title="Search in">
         <button data-s="all" class="on">Subject &amp; Name</button>
-        <button data-s="name">Circular Name</button>
+        <button data-s="name"><span class="hm">Circular </span>Name</button>
         <button data-s="subject">Subject</button>
       </div>
     </div>
-    <div class="frow">
+    <div class="frow" id="frow">
       <div class="field"><label for="fFolder">Subject / Category</label><select id="fFolder"><option value="">All Subjects</option></select></div>
       <div class="field"><label for="fYear">Year</label><select id="fYear"><option value="">All Years</option></select></div>
       <div class="field"><label for="fType">File Type</label><select id="fType"><option value="">All Types</option></select></div>
@@ -378,6 +418,7 @@ function showActive(){
   if ($("fFolder").value) a.push(["fFolder", "Subject: " + $("fFolder").value]);
   if ($("fYear").value) a.push(["fYear", "Year: " + $("fYear").value]);
   if ($("fType").value) a.push(["fType", "Type: " + $("fType").value]);
+  $("fcnt").textContent = a.filter(x => x[0] !== "q").length || "";
   $("active").innerHTML = a.map(([id,l]) => `<span class="pill">${esc(l)}<button data-id="${id}" title="Remove">×</button></span>`).join("");
   $("active").querySelectorAll("button").forEach(b => b.onclick = () => { $(b.dataset.id).value=""; page=1; apply(); });
 }
@@ -453,6 +494,7 @@ $("q").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(()=
 $("scope").querySelectorAll("button").forEach(b => b.onclick = () => { setScope(b.dataset.s); page=1; apply(); $("q").focus(); });
 $("resetBtn").onclick = () => { ["q","fFolder","fYear","fType"].forEach(id => $(id).value=""); $("fSort").value="new"; setScope("all"); page=1; apply(); };
 $("csvBtn").onclick = exportCSV;
+$("ftog").onclick = () => { const o = $("frow").classList.toggle("open"); $("ftog").setAttribute("aria-expanded", o); };
 $("reloadBtn").onclick = () => load(true);
 document.addEventListener("keydown", e => { if (e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }});
 load();
