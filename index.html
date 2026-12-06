@@ -146,6 +146,18 @@ const fmtSize = b => !b ? "" : b > 1048576 ? (b/1048576).toFixed(1)+" MB" : Math
 const viewUrl = f => f.url || `https://drive.google.com/file/d/${f.id}/view`;
 const dlUrl = f => `https://drive.google.com/uc?export=download&id=${f.id}`;
 
+const CANON = {};
+function cleanFolder(p){
+  const parts = String(p||"Main").split("/").map(x => x.trim().replace(/\s+/g," ")).filter(Boolean);
+  return parts.map((x,i) => { const k = parts.slice(0,i+1).join("/").toLowerCase();
+    return CANON[k] || (CANON[k] = x); }).join(" / ") || "Main";
+}
+function prep(files){
+  return files.map(f => { const folder = cleanFolder(f.folder); const name = String(f.name||"").trim();
+    return {...f, name, folder, top: folder.split(" / ")[0], type:typeOf(f), year:yearOf(f),
+      _s: norm(name + " " + folder + " " + (f.desc||""))}; });
+}
+
 async function load(refresh){
   $("list").innerHTML = '<div class="msg">⏳ Circular list લોડ થઈ રહી છે...</div>';
   try{
@@ -154,13 +166,12 @@ async function load(refresh){
     if(!r.ok) throw new Error("HTTP " + r.status);
     const data = await r.json();
     const files = Array.isArray(data) ? data : (data.files || []);
-    ALL = files.map(f => ({...f, type:typeOf(f), year:yearOf(f), folder:f.folder||"Main",
-      _s: norm(f.name + " " + (f.folder||"") + " " + (f.desc||""))}));
+    ALL = prep(files);
     localStorage.setItem("circ_cache", JSON.stringify(files));
     $("foot").textContent = "Data source: Google Drive" + (data.updated ? " • Last updated: " + new Date(data.updated).toLocaleString("en-GB") : "");
   }catch(e){
     const c = localStorage.getItem("circ_cache");
-    if (c){ ALL = JSON.parse(c).map(f => ({...f,type:typeOf(f),year:yearOf(f),folder:f.folder||"Main",_s:norm(f.name+" "+(f.folder||""))}));
+    if (c){ ALL = prep(JSON.parse(c));
       $("foot").textContent = "⚠ Offline copy બતાવેલ છે (" + e.message + ")"; }
     else { $("list").innerHTML = `<div class="msg">⚠ List લોડ ન થઈ શકી (${esc(e.message)}).<br>README મુજબ SCRIPT_URL સેટ કરો, અથવા <a href="${CONFIG.DRIVE_FOLDER}" target="_blank">Drive folder</a> સીધું ખોલો.</div>`; $("count").textContent=""; return; }
   }
@@ -169,17 +180,20 @@ async function load(refresh){
 
 function fillSelect(sel, values, first){
   const cur = sel.value;
-  sel.innerHTML = `<option value="">${first}</option>` + values.map(v => `<option>${esc(v)}</option>`).join("");
+  sel.innerHTML = `<option value="">${first}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
   sel.value = cur;
 }
 function fillFilters(){
   const uniq = k => [...new Set(ALL.map(f => f[k]).filter(Boolean))];
-  fillSelect($("fFolder"), uniq("folder").sort(), "All Folders");
+  // folder list: each main folder + its sub-folders (no duplicates)
+  const paths = new Set(); ALL.forEach(f => { const pr = f.folder.split(" / ");
+    pr.forEach((_,i) => paths.add(pr.slice(0,i+1).join(" / "))); });
+  fillSelect($("fFolder"), [...paths].sort((a,b)=>a.localeCompare(b)), "All Folders");
   fillSelect($("fYear"), uniq("year").sort().reverse(), "All Years");
   fillSelect($("fType"), uniq("type").sort(), "All Types");
   // quick chips: top folders
-  const cnt = {}; ALL.forEach(f => cnt[f.folder] = (cnt[f.folder]||0)+1);
-  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const cnt = {}; ALL.forEach(f => cnt[f.top] = (cnt[f.top]||0)+1);
+  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
   $("chips").innerHTML = top.length > 1 ? top.map(([k,v]) => `<span class="chip" data-f="${esc(k)}">${esc(k)} (${v})</span>`).join("") : "";
   $("chips").querySelectorAll(".chip").forEach(c => c.onclick = () => {
     $("fFolder").value = $("fFolder").value === c.dataset.f ? "" : c.dataset.f; page=1; apply(); });
@@ -191,7 +205,7 @@ function apply(){
   const from = $("fFrom").value ? new Date($("fFrom").value) : null;
   const to = $("fTo").value ? new Date($("fTo").value + "T23:59:59") : null;
   VIEW = ALL.filter(f =>
-    words.every(w => f._s.includes(w)) && (!fo || f.folder===fo) && (!y || f.year===y) && (!t || f.type===t) &&
+    words.every(w => f._s.includes(w)) && (!fo || f.folder===fo || f.folder.startsWith(fo+" / ")) && (!y || f.year===y) && (!t || f.type===t) &&
     (!from || new Date(f.date) >= from) && (!to || new Date(f.date) <= to));
   const s = $("fSort").value;
   VIEW.sort((a,b) => s==="az" ? a.name.localeCompare(b.name, undefined, {numeric:true})
