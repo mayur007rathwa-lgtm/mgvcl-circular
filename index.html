@@ -77,8 +77,8 @@
       <div><label>Folder / વિભાગ</label><select id="fFolder"><option value="">All Folders</option></select></div>
       <div><label>Year / વર્ષ</label><select id="fYear"><option value="">All Years</option></select></div>
       <div><label>File Type</label><select id="fType"><option value="">All Types</option></select></div>
-      <div><label>From Date</label><input type="date" id="fFrom"></div>
-      <div><label>To Date</label><input type="date" id="fTo"></div>
+      <div><label>From Date (Circular તારીખ)</label><input type="date" id="fFrom"></div>
+      <div><label>To Date (Circular તારીખ)</label><input type="date" id="fTo"></div>
       <div><label>Sort</label>
         <select id="fSort">
           <option value="new">Newest first</option>
@@ -134,8 +134,21 @@ function typeOf(f){
 const ICON = {PDF:["pdf","PDF"],Word:["doc","DOC"],Excel:["xls","XLS"],PPT:["ppt","PPT"],Image:["img","IMG"],Other:["oth","FILE"]};
 
 // Year: prefer a year written in file name (e.g. 2024, 12.03.2023), else upload date
+// Circular date: taken from file name (e.g. "Dt-28-06-2024", "dt 12.03.23", "2024-06-28"),
+// otherwise the date it was uploaded in Drive
+function circDate(name){
+  const n = String(name||"");
+  let m = n.match(/(?:^|\D)(\d{1,2})[-.\/_ ](\d{1,2})[-.\/_ ](20\d{2}|\d{2})(?!\d)/);
+  let d, mo, y;
+  if (m){ d=+m[1]; mo=+m[2]; y=+m[3]; if (y<100) y+=2000; }
+  else if ((m = n.match(/(?:^|\D)(20\d{2})[-.\/_](\d{1,2})[-.\/_](\d{1,2})(?!\d)/))){ y=+m[1]; mo=+m[2]; d=+m[3]; }
+  else return null;
+  if (mo<1 || mo>12 || d<1 || d>31 || y<1990 || y>2100) return null;
+  return new Date(Date.UTC(y, mo-1, d)).toISOString();
+}
 function yearOf(f){
   const m = (f.name||"").match(/(?:^|\D)(20[0-4]\d)(?!\d)/);
+  if (f.cdate) return String(new Date(f.cdate).getUTCFullYear());
   if (m) return m[1];
   return f.date ? String(new Date(f.date).getFullYear()) : "";
 }
@@ -154,6 +167,8 @@ function cleanFolder(p){
 }
 function prep(files){
   return files.map(f => { const folder = cleanFolder(f.folder); const name = String(f.name||"").trim();
+    const cdate = circDate(name);
+    f = {...f, cdate, cd: cdate || f.date};
     return {...f, name, folder, top: folder.split(" / ")[0], type:typeOf(f), year:yearOf(f),
       _s: norm(name + " " + folder + " " + (f.desc||""))}; });
 }
@@ -206,11 +221,11 @@ function apply(){
   const to = $("fTo").value ? new Date($("fTo").value + "T23:59:59") : null;
   VIEW = ALL.filter(f =>
     words.every(w => f._s.includes(w)) && (!fo || f.folder===fo || f.folder.startsWith(fo+" / ")) && (!y || f.year===y) && (!t || f.type===t) &&
-    (!from || new Date(f.date) >= from) && (!to || new Date(f.date) <= to));
+    (!from || new Date(f.cd) >= from) && (!to || new Date(f.cd) <= to));
   const s = $("fSort").value;
   VIEW.sort((a,b) => s==="az" ? a.name.localeCompare(b.name, undefined, {numeric:true})
     : s==="za" ? b.name.localeCompare(a.name, undefined, {numeric:true})
-    : s==="old" ? new Date(a.date)-new Date(b.date) : new Date(b.date)-new Date(a.date));
+    : s==="old" ? new Date(a.cd)-new Date(b.cd) : new Date(b.cd)-new Date(a.cd));
   $("chips").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f===fo));
   writeHash(); render(words);
 }
@@ -236,7 +251,7 @@ function render(words){
       <div class="ico ${cls}">${lbl}</div>
       <div class="info">
         <a class="name" href="${viewUrl(f)}" target="_blank" rel="noopener">${hl(f.name, words)}</a>${isNew?'<span class="new">NEW</span>':""}
-        <div class="meta"><span class="tag">📁 ${hl(f.folder, words)}</span><span>📅 ${fmtDate(f.date)}</span>${f.size?`<span>${fmtSize(f.size)}</span>`:""}</div>
+        <div class="meta"><span class="tag">📁 ${hl(f.folder, words)}</span><span title="${f.cdate?"Circular date (file નામ માંથી)":"Drive માં upload તારીખ"}">📅 ${fmtDate(f.cd)}${f.cdate?"":" (upload)"}</span>${f.size?`<span>${fmtSize(f.size)}</span>`:""}</div>
       </div>
       <div class="acts">
         <a class="act" href="${viewUrl(f)}" target="_blank" rel="noopener">👁 View</a>
@@ -265,8 +280,8 @@ function readHash(){
 }
 
 function exportCSV(){
-  const rows = [["Sr No","Circular Name","Folder","Year","Type","Date","Link"]].concat(
-    VIEW.map((f,i) => [i+1, f.name, f.folder, f.year, f.type, fmtDate(f.date), viewUrl(f)]));
+  const rows = [["Sr No","Circular Name","Folder","Year","Type","Circular Date","Link"]].concat(
+    VIEW.map((f,i) => [i+1, f.name, f.folder, f.year, f.type, fmtDate(f.cd), viewUrl(f)]));
   const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
