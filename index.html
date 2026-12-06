@@ -26,6 +26,9 @@
   .by svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
   .btn.ftog{display:none}
   .main>*{min-width:0}
+  html,body{overflow-x:hidden}
+  .row>*{min-width:0}
+  .nm a{overflow-wrap:anywhere}
   #fcnt:not(:empty){background:var(--brand2);color:#fff;border-radius:20px;font-size:11px;padding:0 7px;margin-left:2px}
 
   .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -180,7 +183,10 @@
     .nm a{font-size:14px}
     .row .subj-c,.row .dt{grid-column:2;display:inline-block}
     .row .dt{font-size:12px;margin-top:-4px}
-    .subj{font-size:11.5px}
+    .subj{font-size:11.5px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+    .row{grid-template-columns:38px minmax(0,1fr)}
+    .row .acts{min-width:0}
+    .ab{min-width:0}
     .row .acts{grid-column:1/-1;gap:6px}
     .ab{padding:8px 10px}
     .pager{flex-wrap:wrap}
@@ -316,19 +322,23 @@ function typeOf(f){
 const ICON = {PDF:["pdf","PDF"],Word:["doc","DOC"],Excel:["xls","XLS"],PPT:["ppt","PPT"],Image:["img","IMG"],Other:["oth","FILE"]};
 
 // Circular date from file name (e.g. "Dt-28-06-2024", "dt 12.03.23"), else Drive upload date
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
 function circDate(name){
-  const n = String(name||"");
+  const n = String(name||""), maxY = new Date().getFullYear() + 1;
+  let mm = n.match(/(?:^|[^a-z0-9])(\d{1,2})[-.\/_ ]?(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*[-.\/_, ]*(20\d{2}|19\d{2})(?!\d)/i);
+  if (mm){ const y=+mm[3], mo=MON[mm[2].toLowerCase()], d=+mm[1];
+    if (d>=1 && d<=31 && y<=maxY) return new Date(Date.UTC(y, mo-1, d)).toISOString(); }
   let m = n.match(/(?:^|\D)(\d{1,2})[-.\/_ ](\d{1,2})[-.\/_ ](20\d{2}|\d{2})(?!\d)/), d, mo, y;
   if (m){ d=+m[1]; mo=+m[2]; y=+m[3]; if (y<100) y+=2000; }
   else if ((m = n.match(/(?:^|\D)(20\d{2})[-.\/_](\d{1,2})[-.\/_](\d{1,2})(?!\d)/))){ y=+m[1]; mo=+m[2]; d=+m[3]; }
   else return null;
-  if (mo<1 || mo>12 || d<1 || d>31 || y<1990 || y>2100) return null;
+  if (mo<1 || mo>12 || d<1 || d>31 || y<1990 || y>maxY) return null;
   return new Date(Date.UTC(y, mo-1, d)).toISOString();
 }
 function yearOf(f){
   if (f.cdate) return String(new Date(f.cdate).getUTCFullYear());
   const m = (f.name||"").match(/(?:^|\D)(20[0-4]\d)(?!\d)/);
-  if (m) return m[1];
+  if (m && +m[1] <= new Date().getFullYear()+1) return m[1];
   return f.date ? String(new Date(f.date).getFullYear()) : "";
 }
 const norm = s => (s||"").toLowerCase().normalize("NFKC");
