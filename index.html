@@ -384,31 +384,52 @@ function prep(files){
     return g; });
 }
 
-async function load(refresh){
-  $("list").innerHTML = '<div class="skel"></div>'.repeat(5);
-  let updated = null;
-  try{
-    const url = CONFIG.SCRIPT_URL ? CONFIG.SCRIPT_URL + (refresh ? "?refresh=1" : "") : CONFIG.DATA_FILE;
-    const r = await fetch(url, {cache:"no-store"});
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.json();
-    const files = Array.isArray(data) ? data : (data.files || []);
-    ALL = prep(files); updated = data.updated;
-    localStorage.setItem("circ_cache", JSON.stringify({updated, files}));
-    $("foot").textContent = "Source: Google Drive" + (updated ? " · Synced " + new Date(updated).toLocaleString("en-GB") : "");
-  }catch(e){
-    const c = JSON.parse(localStorage.getItem("circ_cache") || "null");
-    if (c){ const files = Array.isArray(c) ? c : c.files; ALL = prep(files); updated = c.updated;
-      $("foot").textContent = "Showing saved offline copy (" + e.message + ")"; }
-    else { $("list").innerHTML = `<div class="msg">${I.empty}Unable to load the circular list (${esc(e.message)}).<br>Please try again, or open the <a href="${CONFIG.DRIVE_FOLDER}" target="_blank">Drive folder</a> directly.</div>`; $("count").textContent=""; return; }
-  }
+let firstShow = true;
+function show(files, updated, note){
+  for (const k in CANON) delete CANON[k];          // forget old folder names (renamed folders)
+  ALL = prep(files || []);
   const now = Date.now();
   $("sTotal").textContent = ALL.length;
   $("sSubj").textContent = new Set(ALL.map(f => f.top)).size;
   $("sNew").textContent = ALL.filter(f => f.date && now - new Date(f.date) < 30*864e5).length;
   $("sUpd").textContent = updated ? new Date(updated).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}) : "–";
-  fillFilters(); readHash(); apply();
+  $("foot").textContent = note;
+  fillFilters(); if (firstShow){ readHash(); firstShow = false; } apply();
 }
+async function fetchList(fresh){
+  const url = CONFIG.SCRIPT_URL
+    ? CONFIG.SCRIPT_URL + "?t=" + Date.now() + (fresh ? "&refresh=1" : "")
+    : CONFIG.DATA_FILE + "?t=" + Date.now();
+  const r = await fetch(url, {cache:"no-store"});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const data = await r.json();
+  return {files: Array.isArray(data) ? data : (data.files || []), updated: data.updated};
+}
+let loading = null, lastLoad = 0;
+// 1) saved copy shows instantly  2) quick list from script  3) live list read fresh from Drive (always wins)
+function load(){
+  if (loading) return loading;
+  lastLoad = Date.now();
+  const c = JSON.parse(localStorage.getItem("circ_cache") || "null");
+  if (c && firstShow) show(Array.isArray(c) ? c : c.files, c.updated, "Saved copy · checking Google Drive for changes…");
+  else if (firstShow) $("list").innerHTML = '<div class="skel"></div>'.repeat(5);
+  $("reloadBtn").disabled = true;
+  let live = false;
+  const savedAt = c && c.updated ? new Date(c.updated) : 0;
+  const quick = fetchList(false).then(d => { if (!live && (!savedAt || new Date(d.updated||0) > savedAt)) show(d.files, d.updated, "Checking Google Drive for latest changes…"); return d; });
+  const fresh = fetchList(true).then(d => {
+    live = true;
+    try { localStorage.setItem("circ_cache", JSON.stringify(d)); } catch(e) {}
+    show(d.files, d.updated, "Live from Google Drive · Synced " + new Date(d.updated || Date.now()).toLocaleString("en-GB"));
+    return d; });
+  fresh.catch(e => { if (!live) $("foot").textContent = "Could not reach Google Drive right now (" + e.message + "). Showing last available list."; })
+       .finally(() => { $("reloadBtn").disabled = false; loading = null; });
+  return loading = Promise.any([quick, fresh]).catch(e => {
+    if (!c) $("list").innerHTML = `<div class="msg">${I.empty}Unable to load the circular list (${esc(e.message)}).<br>Please try again, or open the <a href="${CONFIG.DRIVE_FOLDER}" target="_blank">Drive folder</a> directly.</div>`;
+  });
+}
+// when user comes back to the tab/app, check Drive again (max once per minute)
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 60000) load(); });
 
 function fillSelect(sel, values, first){
   const cur = sel.value;
@@ -525,7 +546,7 @@ $("scope").querySelectorAll("button").forEach(b => b.onclick = () => { setScope(
 $("resetBtn").onclick = () => { ["q","fFolder","fYear","fType"].forEach(id => $(id).value=""); $("fSort").value="new"; setScope("all"); page=1; apply(); };
 $("csvBtn").onclick = exportCSV;
 $("ftog").onclick = () => { const o = $("frow").classList.toggle("open"); $("ftog").setAttribute("aria-expanded", o); };
-$("reloadBtn").onclick = () => load(true);
+$("reloadBtn").onclick = () => load();
 document.addEventListener("keydown", e => { if (e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }});
 // Splash: show at least 1.2 s, hide when list is ready (max 6 s)
 const splashStart = Date.now();
