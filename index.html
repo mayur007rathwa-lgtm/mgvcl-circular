@@ -24,7 +24,9 @@
   .by{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:4px 12px;font-size:12.5px;color:#e3eefc;white-space:nowrap}
   .by b{color:#fff;font-weight:600;white-space:nowrap}
   .by svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}
-  .btn.ftog{display:none}
+  .btn.ftog,.btn.rst2{display:none}
+  #resetBtn,.btn.rst2{border-color:#c62828;color:#c62828}
+  #resetBtn:hover,.btn.rst2:hover{background:#c62828;color:#fff;border-color:#c62828}
   .main>*{min-width:0}
   html,body{overflow-x:hidden}
   .row>*{min-width:0}
@@ -164,9 +166,12 @@
     .sbox{flex:1 1 100%;padding:0 12px}
     .sbox input{font-size:16px;padding:11px 0}
     .kbd{display:none}
-    .btn.ftog{display:inline-flex;padding:9px 11px}
-    .ftog .fl,.hm{display:none}
-    .seg{flex:1;min-width:0}.seg button{flex:1;padding:8px 4px;font-size:12px}
+    .btn.ftog,.btn.rst2{display:inline-flex;flex:1;padding:10px 11px}
+    .seg{order:1;flex:1 1 100%}
+    .btn.ftog{order:2}.btn.rst2{order:3}
+    .hm{display:none}
+    .frow #resetBtn{display:none}
+    .seg{min-width:0}.seg button{flex:1;padding:8px 4px;font-size:12px}
     .frow{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
     .frow.open{display:grid}
     .frow .field:first-child{grid-column:1/-1}
@@ -252,6 +257,8 @@
       </div>
       <button class="btn ftog" id="ftog" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg><span class="fl">Filters</span><span id="fcnt"></span></button>
+      <button class="btn rst2" id="reset2" title="Clear search and filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
       <div class="seg" id="scope" title="Search in">
         <button data-s="all" class="on">Subject &amp; Name</button>
         <button data-s="name"><span class="hm">Circular </span>Name</button>
@@ -543,6 +550,7 @@ let tmr;
 $("q").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(()=>{page=1;apply();}, 150); });
 ["fFolder","fYear","fType","fSort"].forEach(id => $(id).addEventListener("change", ()=>{page=1;apply();}));
 $("scope").querySelectorAll("button").forEach(b => b.onclick = () => { setScope(b.dataset.s); page=1; apply(); $("q").focus(); });
+$("reset2").onclick = () => $("resetBtn").click();
 $("resetBtn").onclick = () => { ["q","fFolder","fYear","fType"].forEach(id => $(id).value=""); $("fSort").value="new"; setScope("all"); page=1; apply(); };
 $("csvBtn").onclick = exportCSV;
 $("ftog").onclick = () => { const o = $("frow").classList.toggle("open"); $("ftog").setAttribute("aria-expanded", o); };
