@@ -201,24 +201,39 @@
   #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
     background:linear-gradient(135deg,#0b3d78 0%,#1565c0 100%);color:#fff;text-align:center;padding:20px;transition:opacity .45s ease,visibility .45s}
   #splash.hide{opacity:0;visibility:hidden}
-  .sp-logo{width:76px;height:76px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pulse 1.4s ease-in-out infinite}
-  .sp-logo svg{width:42px;height:42px;color:var(--accent)}
-  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  /* document-stack animation: 3 sheets rise one after another */
+  .sp-docs{position:relative;width:118px;height:118px;margin-bottom:6px}
+  .sp-doc{position:absolute;left:50%;bottom:6px;width:66px;height:86px;margin-left:-33px;border-radius:7px;background:#fff;
+    box-shadow:0 8px 22px rgba(0,0,0,.28);overflow:hidden;animation:docUp 1.8s ease-in-out infinite}
+  .sp-doc:before{content:"";position:absolute;left:0;right:0;top:0;height:13px;background:var(--accent)}
+  .sp-doc:after{content:"";position:absolute;left:10px;right:10px;top:22px;height:44px;
+    background:repeating-linear-gradient(#c9d6e8 0 4px,transparent 4px 11px)}
+  .sp-doc i{position:absolute;left:10px;bottom:9px;width:26px;height:4px;border-radius:2px;background:#1565c0}
+  .sp-doc.d1{--r:-12deg;--x:-20px;z-index:1;animation-delay:0s;opacity:.9}
+  .sp-doc.d2{--r:0deg;--x:0px;z-index:2;animation-delay:.25s}
+  .sp-doc.d3{--r:12deg;--x:20px;z-index:3;animation-delay:.5s;opacity:.95}
+  @keyframes docUp{
+    0%,60%,100%{transform:translateX(var(--x)) translateY(0) rotate(var(--r))}
+    30%{transform:translateX(var(--x)) translateY(-22px) rotate(var(--r))}}
+  .sp-main{font-size:17px;font-weight:700;margin-top:10px;letter-spacing:-.1px}
+  .sp-tag{display:inline-block;font-size:12.5px;font-weight:600;color:#ffd57a;letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px;margin-top:2px}
+  @media (max-width:520px){ .sp-docs{transform:scale(.85)} .sp-t{font-size:20px} .sp-main{font-size:15px} .sp-by{font-size:12px} }
+  @media (prefers-reduced-motion:reduce){ .sp-doc,.sp-bar i{animation-duration:3.6s} }
   .sp-t{font-size:24px;font-weight:800;letter-spacing:-.2px;margin-top:4px}
   .sp-by{font-size:13px;opacity:.85}
   .sp-bar{width:210px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:8px}
   .sp-bar i{display:block;height:100%;width:40%;border-radius:5px;background:var(--accent);animation:slide 1.1s ease-in-out infinite}
   @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-  .sp-msg{font-size:12.5px;opacity:.75}
 </style>
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite">
-  <div class="sp-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.1 13.4c-.4.5 0 1.1.6 1.1H11l-1 7.5c-.1.6.7.9 1.1.4L20 11.1c.4-.5 0-1.1-.6-1.1H13l1-7.5c.1-.6-.7-.9-1-.5z"/></svg></div>
+  <div class="sp-docs" aria-hidden="true"><div class="sp-doc d1"><i></i></div><div class="sp-doc d2"><i></i></div><div class="sp-doc d3"><i></i></div></div>
   <div class="sp-t">MGVCL Circular Library</div>
   <div class="sp-by">Prepared by – Mayur Rathava (JE Tech), Bodeli Division</div>
+  <div class="sp-main">Loading Circulars &amp; Guidelines… Please wait.</div>
   <div class="sp-bar"><i></i></div>
-  <div class="sp-msg">Loading circulars…</div>
+  <div class="sp-tag">Right Information, Right Decision.</div>
 </div>
 
 <header>
